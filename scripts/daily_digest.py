@@ -76,12 +76,6 @@ MAX_DIGEST_ROLES = 5    # hard cap on roles per digest email
 
 
 def main():
-    # PAUSED 2026-12-10: Job Radar is offline for a redo. The daily GitHub
-    # Actions cron still fires, but the digest exits here and sends nothing.
-    # Set JOB_RADAR_FORCE=1 to run it manually.
-    if os.environ.get("JOB_RADAR_FORCE") != "1":
-        print("Job Radar is paused (2026-12-10) - skipping digest, no email sent.")
-        return
     # "New" window (default 1d); we still scan a wider pool to report the dashboard total.
     fresh_days = int(os.environ.get("MAX_AGE_DAYS", str(FRESH_DAYS)))
     recipient = os.environ.get("RECIPIENT_EMAIL", "chay@vt.edu")

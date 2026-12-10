@@ -15,13 +15,6 @@ import { aggregateJobs } from "../api/jobs.js";
 const OUT = fileURLToPath(new URL("../public/jobs.json", import.meta.url));
 
 async function main() {
-  // PAUSED 2026-12-10: Job Radar is offline for a redo. The 6-hourly GitHub
-  // Actions cron still fires, but the feed build exits here and writes nothing.
-  // Set JOB_RADAR_FORCE=1 to run it manually.
-  if (process.env.JOB_RADAR_FORCE !== "1") {
-    console.log("Job Radar is paused (2026-12-10) - skipping feed build.");
-    return;
-  }
   const started = Date.now();
   console.log("Aggregating job boards...");
   const jobs = await aggregateJobs();
