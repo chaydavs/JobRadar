@@ -1,1 +1,194 @@
-{"entries":{},"version":1}
+{
+  "entries": {
+    "adobe::graduate data scientist intern": {
+      "company": "Adobe",
+      "first_seen": "2026-11-01",
+      "lane": "",
+      "link": "",
+      "role": "Graduate Data Scientist Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "amplify::data analytics intern": {
+      "company": "Amplify",
+      "first_seen": "2026-10-26",
+      "lane": "",
+      "link": "",
+      "role": "Data Analytics Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "bosch::data analytics intern": {
+      "company": "Bosch",
+      "first_seen": "2026-10-05",
+      "lane": "",
+      "link": "",
+      "role": "Data Analytics Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "cboe::quant & data analytics intern": {
+      "company": "Cboe",
+      "first_seen": "2026-10-05",
+      "lane": "",
+      "link": "",
+      "role": "Quant & Data Analytics Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "datacor::data science summer 2027 internship": {
+      "company": "Datacor",
+      "first_seen": "2026-10-05",
+      "lane": "",
+      "link": "",
+      "role": "Data Science Summer 2027 Internship",
+      "score": 0,
+      "status": "applied"
+    },
+    "disney::tech data analytics intern": {
+      "company": "Disney",
+      "first_seen": "2026-11-01",
+      "lane": "",
+      "link": "",
+      "role": "Tech Data Analytics Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "docusign::data intern": {
+      "company": "Docusign",
+      "first_seen": "2026-11-01",
+      "lane": "",
+      "link": "",
+      "role": "Data Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "draftkings::data engineer intern": {
+      "company": "DraftKings",
+      "first_seen": "2026-11-23",
+      "lane": "",
+      "link": "",
+      "role": "Data Engineer Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "gbe energy::quantitative research intern, energy trading": {
+      "company": "GBE Energy",
+      "first_seen": "2026-12-10",
+      "lane": "",
+      "link": "",
+      "role": "Quantitative Research Intern, Energy Trading",
+      "score": 0,
+      "status": "applied"
+    },
+    "lightmatter::data intern": {
+      "company": "Lightmatter",
+      "first_seen": "2026-11-01",
+      "lane": "",
+      "link": "",
+      "role": "Data Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "meta::data engineer intern, product analytics": {
+      "company": "Meta",
+      "first_seen": "2026-09-28",
+      "lane": "",
+      "link": "",
+      "role": "Data Engineer Intern, Product Analytics",
+      "score": 0,
+      "status": "applied"
+    },
+    "meta::data scientist intern, product analytics": {
+      "company": "Meta",
+      "first_seen": "2026-10-06",
+      "lane": "",
+      "link": "",
+      "role": "Data Scientist Intern, Product Analytics",
+      "score": 0,
+      "status": "applied"
+    },
+    "motorola solutions::data scientist intern": {
+      "company": "Motorola Solutions",
+      "first_seen": "2026-12-09",
+      "lane": "",
+      "link": "",
+      "role": "Data Scientist Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "scale ai::ml research intern": {
+      "company": "Scale AI",
+      "first_seen": "2026-12-07",
+      "lane": "",
+      "link": "",
+      "role": "ML Research Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "sephora::intern, applied ai & automation": {
+      "company": "Sephora",
+      "first_seen": "2026-10-11",
+      "lane": "",
+      "link": "",
+      "role": "Intern, Applied AI & Automation",
+      "score": 0,
+      "status": "applied"
+    },
+    "shopify::product data science intern": {
+      "company": "Shopify",
+      "first_seen": "2026-11-17",
+      "lane": "",
+      "link": "",
+      "role": "Product Data Science Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "stantec::data science intern, infrastructure": {
+      "company": "Stantec",
+      "first_seen": "2026-10-05",
+      "lane": "",
+      "link": "",
+      "role": "Data Science Intern, Infrastructure",
+      "score": 0,
+      "status": "applied"
+    },
+    "trace3::data & analytics intern": {
+      "company": "Trace3",
+      "first_seen": "2026-10-26",
+      "lane": "",
+      "link": "",
+      "role": "Data & Analytics Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "transunion::data science intern": {
+      "company": "TransUnion",
+      "first_seen": "2026-11-01",
+      "lane": "",
+      "link": "",
+      "role": "Data Science Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "ul research institutes::data science intern, fire safety research institut": {
+      "company": "UL Research Institutes",
+      "first_seen": "2026-12-09",
+      "lane": "",
+      "link": "",
+      "role": "Data Science Intern, Fire Safety Research Institute",
+      "score": 0,
+      "status": "applied"
+    },
+    "wurl::data engineering intern": {
+      "company": "Wurl",
+      "first_seen": "2026-12-07",
+      "lane": "",
+      "link": "",
+      "role": "Data Engineering Intern",
+      "score": 0,
+      "status": "applied"
+    }
+  },
+  "version": 1
+}
