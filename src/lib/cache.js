@@ -6,7 +6,7 @@
  * - Falls back to network-only if no cache exists
  */
 
-const CACHE_KEY = "jobRadarCache_v3"; // v3: v2 lanes/filters/CPT flags (invalidates v1-profile cache)
+const CACHE_KEY = "jobRadarCache_v2"; // v2: ATS sources w/ ageDays (invalidates stale SimplifyJobs cache)
 const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
 
 export function getCachedJobs() {

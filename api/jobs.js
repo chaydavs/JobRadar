@@ -53,32 +53,16 @@ function isForeignLocation(loc) {
   return SKIP_LOCATIONS.some(l => loc.includes(l));
 }
 
-// Work authorization, v2 policy (2026-12-10): citizenship / clearance /
-// green-card wording is a hard block (govt & defense). Sponsorship/CPT
-// wording is FLAG ONLY — the posting still surfaces with noSponsorship=true
-// and the dashboard shows an amber badge. Companies that say they won't
-// sponsor often don't need to; apply anyway.
-const CITIZENSHIP_RE = /(u\.?s\.?\s*citizen|citizenship\s+(is\s+)?required|must\s+be\s+a\s+citizen|u\.?s\.?\s*person|green\s*card|permanent\s+resident|lawful\s+permanent|security\s+clearance|active\s+(secret|top\s+secret|clearance)|ts\/sci|top\s+secret|secret\s+clearance|polygraph|\bdod\b|department\s+of\s+defense|active\s+duty|skillbridge|\bitar\b|export\s+control|federal\s+government|public\s+trust\s+clearance)/i;
-const SPONSORSHIP_RE = /(no\s+sponsorship|not\s+(able|provide|offer)[\s\S]{0,20}sponsor|unable\s+to[\s\S]{0,20}sponsor|cannot\s+sponsor|without\s+(visa\s+)?sponsorship|do(es)?\s+not\s+(provide|offer)\s+(visa\s+)?sponsorship|not\s+require\s+sponsorship|without\s+the\s+need\s+for\s+sponsorship|sponsorship\s+is\s+not\s+available|not\s+eligible\s+for\s+[^.]{0,40}(cpt|opt|f-?1|sponsorship)|(cpt|opt|f-?1)[^.]{0,50}not\s+(eligible|accepted|supported|authorized))/i;
+// Work-authorization filter — Chay needs sponsorship, so block citizenship /
+// clearance / green-card / no-sponsorship roles (govt & defense almost always require these)
+const BLOCKED_AUTH_RE = /(u\.?s\.?\s*citizen|citizenship\s+(is\s+)?required|must\s+be\s+a\s+citizen|u\.?s\.?\s*person|green\s*card|permanent\s+resident|lawful\s+permanent|security\s+clearance|active\s+(secret|top\s+secret|clearance)|ts\/sci|top\s+secret|secret\s+clearance|polygraph|\bdod\b|department\s+of\s+defense|active\s+duty|skillbridge|\bitar\b|export\s+control|federal\s+government|public\s+trust\s+clearance|no\s+sponsorship|not\s+(able|provide|offer)[\s\S]{0,20}sponsor|unable\s+to[\s\S]{0,20}sponsor|cannot\s+sponsor|without\s+(visa\s+)?sponsorship|do(es)?\s+not\s+(provide|offer)\s+(visa\s+)?sponsorship|not\s+require\s+sponsorship|without\s+the\s+need\s+for\s+sponsorship)/i;
 
 function stripHtml(html) {
   return (html || "").replace(/<[^>]+>/g, " ");
 }
 
-function requiresCitizenship(title, description = "") {
-  return CITIZENSHIP_RE.test(`${title} ${description}`);
-}
-
-function sponsorshipHostile(title, description = "") {
-  return SPONSORSHIP_RE.test(`${title} ${description}`);
-}
-
-// Truncated plain-text description so the dashboard can run the same v2
-// hard filters + lane scoring as the Python digest (degree/grad/CPT wording
-// and lane keywords live in the JD text). 6000 chars covers requirements
-// sections without bloating public/jobs.json.
-function cleanDescription(text) {
-  return stripHtml(text || "").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim().slice(0, 6000);
+function requiresBlockedAuth(title, description = "") {
+  return BLOCKED_AUTH_RE.test(`${title} ${description}`);
 }
 
 // Defense / government contractors — roles almost always require clearance/citizenship
@@ -111,7 +95,7 @@ async function fetchGreenhouse({ slug, name }) {
     const { jobs = [] } = await res.json();
     return jobs
       .filter(j => isRelevant(j.title) && !isForeignLocation(j.location?.name || "")
-        && !requiresCitizenship(j.title, stripHtml(j.content)))
+        && !requiresBlockedAuth(j.title, stripHtml(j.content)))
       .map(j => ({
         company: name,
         role: j.title,
@@ -120,8 +104,6 @@ async function fetchGreenhouse({ slug, name }) {
         postedAt: j.updated_at,
         source: "greenhouse",
         id: `gh-${j.id}`,
-        description: cleanDescription(j.content),
-        noSponsorship: sponsorshipHostile(j.title, stripHtml(j.content)),
       }));
   } catch {
     return [];
@@ -139,7 +121,7 @@ async function fetchAshby({ slug, name }) {
     const jobs = data.jobs || [];
     return jobs
       .filter(j => isRelevant(j.title) && !isForeignLocation(j.location || "")
-        && !requiresCitizenship(j.title, j.descriptionPlain || ""))
+        && !requiresBlockedAuth(j.title, j.descriptionPlain || ""))
       .map(j => ({
         company: name,
         role: j.title.trim(),
@@ -148,9 +130,6 @@ async function fetchAshby({ slug, name }) {
         postedAt: j.publishedAt || null,
         source: "ashby",
         id: `ashby-${j.id}`,
-        description: cleanDescription(j.descriptionPlain || j.descriptionHtml || ""),
-        noSponsorship: sponsorshipHostile(j.title, j.descriptionPlain || ""),
-        pay: j.compensation?.compensationTierSummary || undefined,
       }));
   } catch {
     return [];
@@ -167,7 +146,7 @@ async function fetchLever({ slug, name }) {
     const jobs = await res.json();
     return (Array.isArray(jobs) ? jobs : [])
       .filter(j => isRelevant(j.text) && !isForeignLocation(j.categories?.location || "")
-        && !requiresCitizenship(j.text, stripHtml(j.descriptionPlain || j.description || "")))
+        && !requiresBlockedAuth(j.text, stripHtml(j.descriptionPlain || j.description || "")))
       .map(j => ({
         company: name,
         role: j.text,
@@ -176,8 +155,6 @@ async function fetchLever({ slug, name }) {
         postedAt: j.createdAt ? new Date(j.createdAt).toISOString() : null,
         source: "lever",
         id: `lever-${j.id}`,
-        description: cleanDescription(j.descriptionPlain || j.description || ""),
-        noSponsorship: sponsorshipHostile(j.text, stripHtml(j.descriptionPlain || j.description || "")),
       }));
   } catch {
     return [];
@@ -234,7 +211,7 @@ function parseSimplifySection(content) {
 
     if (isForeignLocation(location)) continue;
     if (!isTechnical(role)) continue;
-    if (isBlockedCompany(company) || requiresCitizenship(role)) continue;
+    if (isBlockedCompany(company) || requiresBlockedAuth(role)) continue;
 
     rows.push({
       company, role, location, link,
