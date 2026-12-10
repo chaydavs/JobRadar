@@ -3,6 +3,13 @@
 Job Radar — Daily email digest of new internship matches.
 Runs via GitHub Actions cron at 8am ET.
 
+v2 pipeline (2026-12-10): hard filters BEFORE scoring (filters.py), lane
+scoring instead of the v1 profile soup (profiles.py / scorer.py), dedup
+against the persistent seen log (seen_log.py), and a high bar: at most
+MAX_DIGEST_ROLES roles per email, and NO email at all when nothing
+qualifies. v1 emailed counts of 149-244 low-bar matches a day; v2 would
+rather send nothing.
+
 Sources (all return real posting timestamps):
   - SimplifyJobs — Summer2026-Internships GitHub README (high volume)
   - Greenhouse   — public job board API (curated company list, no key)
@@ -25,10 +32,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from sources import greenhouse, ashby, muse, simplify, oracle
 from sources.jobspy_source import fetch as fetch_jobspy
-from sources.base import is_blocked_company, requires_blocked_auth
 from scorer import score
 from digest import build_html
-from profiles import RESUME_PROFILES
+from profiles import LANE_PROFILES
+from filters import hard_filter, sponsorship_flag
+import seen_log
 from outreach import linkedin_recruiter_search, draft_message
 
 
@@ -61,6 +69,10 @@ def send_email(html_content: str, recipient: str, subject: str) -> bool:
 FRESH_DAYS = 1          # "new in the last 24h" window shown in the email headline
 BACKFILL_DAYS = 7       # wider pool counted as "on your dashboard right now"
 DEFAULT_DASHBOARD_URL = "https://job-radar-eta.vercel.app"
+# v2 bar: v1 shipped at MIN_SCORE=15 and emailed everything. Default is now
+# a genuinely high lane score, and the digest is capped.
+DEFAULT_MIN_SCORE = 40
+MAX_DIGEST_ROLES = 5    # hard cap on roles per digest email
 
 
 def main():
@@ -73,7 +85,7 @@ def main():
     # "New" window (default 1d); we still scan a wider pool to report the dashboard total.
     fresh_days = int(os.environ.get("MAX_AGE_DAYS", str(FRESH_DAYS)))
     recipient = os.environ.get("RECIPIENT_EMAIL", "chay@vt.edu")
-    min_score = int(os.environ.get("MIN_SCORE", "15"))
+    min_score = int(os.environ.get("MIN_SCORE", str(DEFAULT_MIN_SCORE)))
     dashboard_url = os.environ.get("DASHBOARD_URL", DEFAULT_DASHBOARD_URL)
 
     print(f"Job Radar — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
@@ -104,20 +116,50 @@ def main():
 
     print(f"\nTotal roles (≤{BACKFILL_DAYS}d): {len(all_jobs)}")
 
-    # --- Score + filter ---
-    scored = []
+    # --- Stage 1 (v2): hard filters BEFORE scoring ---
+    # Degree gates, graduation windows, citizenship/clearance, and
+    # non-internship titles are rejected outright — no score can save them.
+    # Sponsorship/CPT hostility is FLAG-ONLY (his call, 2026-12-10): those
+    # roles still surface, tagged, because "we won't sponsor" often still
+    # works out for CPT. Reasons are counted so a run log shows where the
+    # pool went.
+    reject_counts = {}
+    passed = []
     for job in all_jobs:
-        # Skip sponsorship/citizenship blocks and defense/govt contractors
-        if job.no_sponsorship or job.us_citizen_only:
+        reason = hard_filter(job)
+        if reason:
+            reject_counts[reason] = reject_counts.get(reason, 0) + 1
             continue
-        if is_blocked_company(job.company) or requires_blocked_auth(job.role):
+        passed.append(job)
+    print(f"\nHard filters: {len(passed)}/{len(all_jobs)} passed")
+    for reason, n in sorted(reject_counts.items(), key=lambda kv: -kv[1]):
+        print(f"  rejected {n:4d}  {reason}")
+
+    # --- Stage 2: dedup within the batch + against the persistent seen log ---
+    log = seen_log.load()
+    batch_keys = set()
+    deduped_jobs = []
+    n_seen = 0
+    for job in passed:
+        key = seen_log.normalize_key(job.company, job.role)
+        if key in batch_keys:
+            continue
+        batch_keys.add(key)
+        if seen_log.is_seen(log, job.company, job.role):
+            n_seen += 1
+            continue
+        deduped_jobs.append(job)
+    if n_seen:
+        print(f"Seen log: skipped {n_seen} already-surfaced/applied role(s)")
+
+    # --- Stage 3: lane scoring with a high bar ---
+    scored = []
+    for job in deduped_jobs:
+        lane_name, job_score, matches = score(job)
+        if not lane_name or job_score < min_score:
             continue
 
-        profile_name, job_score, matches = score(job)
-        if job_score < min_score:
-            continue
-
-        profile = RESUME_PROFILES[profile_name]
+        lane = LANE_PROFILES[lane_name]
         scored.append({
             "role": job.role,
             "company": job.company,
@@ -125,40 +167,31 @@ def main():
             "link": job.link,
             "age_days": job.age_days,
             "source": job.source,
-            "profile": profile_name,
-            "profile_color": profile["color"],
+            "profile": lane_name,
+            "profile_color": lane["color"],
             "score": job_score,
             "matches": matches,
             "flag": job.us_citizen_only,
+            "cpt_flag": sponsorship_flag(job),
             "recruiter_link": linkedin_recruiter_search(job.company),
             "draft": draft_message(job.role, job.company, matches),
         })
 
     scored.sort(key=lambda x: x["score"], reverse=True)
 
-    # Deduplicate across sources (same company+role from multiple boards)
-    seen_keys = set()
-    deduped = []
-    for j in scored:
-        c_key = re.sub(r'\W+', '', j['company'].lower())
-        r_key = re.sub(r'\W+', '', j['role'].lower())[:50]
-        key = f"{c_key}::{r_key}"
-        if key not in seen_keys:
-            seen_keys.add(key)
-            deduped.append(j)
+    # The digest is a short, high-bar list — fresh roles first, capped at
+    # MAX_DIGEST_ROLES. Zero qualifying roles means NO email (v1 emailed a
+    # check-in anyway; that was part of the slop).
+    fresh = [j for j in scored if j["age_days"] <= fresh_days]
+    picks = (fresh + [j for j in scored if j not in fresh])[:MAX_DIGEST_ROLES]
 
-    # The email is a nudge to the dashboard, not a curated list. It headlines the
-    # genuinely-new (<= fresh_days) roles so nothing is missed, and lets the dashboard
-    # hold the full pool. Because only fresh roles are teased, the email changes daily
-    # instead of re-sending the same top-scored picks (the old repeat problem).
-    fresh = [j for j in deduped if j["age_days"] <= fresh_days]
+    print(f"\nQualifying (filters + ≥{min_score}pts): {len(scored)} ({len(fresh)} new ≤{fresh_days}d)")
+    for j in picks:
+        flag_note = f"  ⚠ {j['cpt_flag']}" if j.get("cpt_flag") else ""
+        print(f"  [PICK] [{j['score']}pts] [{j['profile']}] [{j['source']}] {j['role']} @ {j['company']}{flag_note}")
 
-    print(f"Matches above {min_score}pts: {len(deduped)} ({len(fresh)} new ≤{fresh_days}d)")
-    for j in fresh[:5]:
-        print(f"  [NEW] [{j['score']}pts] [{j['profile']}] [{j['source']}] {j['role']} @ {j['company']}")
-
-    if not deduped:
-        print("\nNo matching roles in the last week. No email sent.")
+    if not picks:
+        print("\nNo qualifying roles today. No email sent.")
         return
 
     date_str = datetime.now().strftime("%b %d, %Y")
@@ -167,8 +200,14 @@ def main():
         subject = f"🎯 Job Radar — {len(fresh)} new match{plural} today ({date_str})"
     else:
         subject = f"🎯 Job Radar — your daily check-in ({date_str})"
-    html = build_html(fresh, len(deduped), date_str, dashboard_url)
-    send_email(html, recipient, subject)
+    html = build_html(picks, len(scored), date_str, dashboard_url)
+    if send_email(html, recipient, subject):
+        # Only record roles that were actually emailed, so a failed send
+        # doesn't permanently bury a good role in the seen log.
+        for j in picks:
+            seen_log.mark_seen(log, j, status="surfaced")
+        seen_log.save(log)
+        print(f"Seen log updated with {len(picks)} surfaced role(s).")
 
 
 if __name__ == "__main__":

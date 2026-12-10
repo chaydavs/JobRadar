@@ -26,6 +26,15 @@ def _plural(n: int, singular: str, plural: str = None) -> str:
 
 def _teaser_row(j: dict) -> str:
     source_label = _SOURCE_LABELS.get(j["source"], j["source"])
+    # CPT/sponsorship flag: shown, never hidden or auto-rejected — companies
+    # that say they won't sponsor often still work out for CPT (Shopify did).
+    cpt_badge = ""
+    if j.get("cpt_flag"):
+        cpt_badge = (
+            f'<div style="margin-top:4px;"><span style="background:#F59E0B22;'
+            f'color:#F59E0B;padding:2px 8px;border-radius:4px;font-size:11px;'
+            f'font-weight:600;">⚠ {j["cpt_flag"]}</span></div>'
+        )
     return f"""
         <tr>
             <td style="padding:10px 8px;border-bottom:1px solid #1e1e34;">
@@ -36,6 +45,7 @@ def _teaser_row(j: dict) -> str:
                     <span style="color:#8B5CF6;font-size:11px;margin-left:6px;">{j['score']}pts</span>
                     <span style="color:#404060;font-size:10px;margin-left:6px;">{source_label}</span>
                 </div>
+                {cpt_badge}
             </td>
         </tr>"""
 

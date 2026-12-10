@@ -56,6 +56,7 @@ def _fetch_board(slug: str, name: str, max_age_days: int) -> List[Job]:
             link=j.get("absolute_url", ""),
             age_days=age,
             source="greenhouse",
+            description=description,
         ))
     return jobs
 

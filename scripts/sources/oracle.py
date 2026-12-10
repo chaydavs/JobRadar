@@ -69,6 +69,7 @@ def _fetch_site(entry: dict, max_age_days: int) -> List[Job]:
             link=f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{rid}",
             age_days=_age_days(j.get("PostedDate", "")),
             source="oracle",
+            description=j.get("ShortDescriptionStr", "") or "",
         ))
     return jobs
 
