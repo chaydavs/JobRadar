@@ -127,6 +127,7 @@ def fetch(max_age_days: int = 1) -> List[Job]:
                     link=link,
                     age_days=_age_from_date(date_posted),
                     source="jobspy",
+                    description=description,
                 ))
                 count += 1
 

@@ -48,6 +48,7 @@ def _fetch_board(slug: str, name: str, max_age_days: int) -> List[Job]:
             link=j.get("jobUrl") or j.get("applyUrl", ""),
             age_days=age,
             source="ashby",
+            description=j.get("descriptionPlain", "") or "",
         ))
     return jobs
 

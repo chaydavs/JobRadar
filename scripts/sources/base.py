@@ -12,6 +12,10 @@ class Job:
     source: str           # "greenhouse" | "ashby" | "jobspy" | "muse"
     no_sponsorship: bool = False
     us_citizen_only: bool = False
+    # v2: full posting text where the source provides it (Greenhouse, Ashby,
+    # Oracle short description, Indeed via jobspy). The hard-filter stage
+    # (filters.py) and the lane scorer run over it. Empty for Simplify/Muse.
+    description: str = ""
 
 
 _CITIZENSHIP_KEYWORDS = [
