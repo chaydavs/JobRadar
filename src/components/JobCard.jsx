@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { RESUME_PROFILES, EDU_LABELS, EDU_COLORS } from "../config/profiles.js";
+import { LANE_PROFILES, LANE_LABELS } from "../config/profiles.js";
 import { linkedinRecruiterSearch, draftMessage } from "../lib/outreach.js";
 
 const mono = "'JetBrains Mono', monospace";
 
 export function JobCard({ job, isApplied, applicationStatus, onToggleApplied }) {
-  const profile = RESUME_PROFILES[job.bestProfile] ?? { color: "#606080" };
+  const profile = LANE_PROFILES[job.lane] ?? { color: "#606080" };
   const [showReach, setShowReach] = useState(false);
 
   const accentColor = applicationStatus === "offer"     ? "#00D48A"
@@ -43,7 +43,7 @@ export function JobCard({ job, isApplied, applicationStatus, onToggleApplied }) 
               background: profile.color + "20", color: profile.color,
               padding: "2px 8px", borderRadius: "4px", letterSpacing: "0.04em",
             }}>
-              {job.bestProfile}
+              {LANE_LABELS[job.lane] ?? job.lane}
             </span>
 
             <span style={{
@@ -57,18 +57,31 @@ export function JobCard({ job, isApplied, applicationStatus, onToggleApplied }) 
               {job.age}
             </span>
 
-            <span style={{
-              fontFamily: mono, fontSize: "10px", fontWeight: 600,
-              background: (EDU_COLORS[job.eduLevel] ?? "#383858") + "20",
-              color: EDU_COLORS[job.eduLevel] ?? "#606080",
-              padding: "2px 7px", borderRadius: "4px",
-            }}>
-              {EDU_LABELS[job.eduLevel] ?? job.eduLevel}
-            </span>
+            {job.pay && (
+              <span style={{ fontFamily: mono, fontSize: "11px", fontWeight: 700, color: "#00D48A" }}>
+                {job.pay}
+              </span>
+            )}
 
-            {job.usCitizenOnly && <Flag label="US Citizen" />}
-            {job.noSponsorship && <Flag label="No Sponsor" color="#F5A500" />}
+            {job.source && (
+              <span style={{ fontFamily: mono, fontSize: "10px", color: "#383858" }}>{job.source}</span>
+            )}
+
+            {job.seededApplied && <Flag label="Applied ✓" color="#00D48A" />}
+            {!job.seededApplied && job.appliedCompany && <Flag label="Applied here before" color="#3B82F6" />}
           </div>
+
+          {job.cptFlag && (
+            <div style={{
+              fontFamily: mono, fontSize: "11px", fontWeight: 600,
+              background: "rgba(245,165,0,0.10)", color: "#F5A500",
+              border: "1px solid rgba(245,165,0,0.35)",
+              padding: "4px 9px", borderRadius: "6px",
+              marginBottom: "8px", display: "inline-block",
+            }}>
+              {job.cptFlag}
+            </div>
+          )}
 
           {/* Role title */}
           <div style={{
