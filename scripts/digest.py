@@ -1,10 +1,9 @@
 """Email HTML builder for the Job Radar digest.
 
-The email is a daily *nudge to the dashboard*, not a curated list. It leads with
-a count of roles newly posted in the last 24h (so nothing gets missed), teases
-the freshest few, and points at the dashboard where everything lives. Because the
-teaser only shows genuinely fresh (<= fresh-window) roles, it changes daily instead
-of repeating the same high-scored picks over and over.
+The email is a short, high-bar list: at most 5 picks, fresh roles first,
+with the headline counting exactly the roles listed (same number as the
+subject line). It points at the dashboard for the wider pool. Surfaced
+roles go into the seen log, so picks don't repeat day after day.
 """
 
 from typing import List
@@ -50,27 +49,32 @@ def _teaser_row(j: dict) -> str:
         </tr>"""
 
 
-def build_html(fresh_jobs: List[dict], total_matches: int, date_str: str, dashboard_url: str) -> str:
-    """Build the daily nudge email.
+def build_html(picks: List[dict], total_matches: int, date_str: str, dashboard_url: str,
+               fresh_count: int = None) -> str:
+    """Build the daily digest email.
 
-    fresh_jobs    — matching roles posted in the last fresh window (<=24h), score-sorted
-    total_matches — all matching roles from the wider backfill window (~past week)
+    picks         — the capped, score-sorted roles actually listed in the email
+    total_matches — all qualifying roles from the wider backfill window (~past week)
     dashboard_url — where the "Open Dashboard" button points
-    """
-    new_count = len(fresh_jobs)
+    fresh_count   — how many of the picks were posted within the fresh window
 
-    if new_count:
-        headline = f"{_plural(new_count, 'new match', 'new matches')} in the last 24h"
-        sub = f"{_plural(total_matches, 'matching role')} on your dashboard right now"
-    else:
-        headline = "No brand-new matches in the last 24h"
-        sub = f"but {_plural(total_matches, 'matching role')} from the past week are on your dashboard"
+    Headline counts the picks in the email, matching the subject line. (The
+    first v2 digest headlined the uncapped fresh count in the subject while
+    listing 5 roles — the v1 slop-count problem in a new costume.)
+    """
+    if fresh_count is None:
+        fresh_count = len(picks)
+
+    headline = f"{_plural(len(picks), 'new match', 'new matches')} picked for you today"
+    if fresh_count < len(picks):
+        headline += f" ({fresh_count} posted in the last 24h)"
+    sub = f"{_plural(total_matches, 'matching role')} on your dashboard right now"
 
     teaser = ""
-    if fresh_jobs:
+    if picks:
         teaser = f"""
-        <p style="color:#606078;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;margin:24px 0 6px;">Freshest today</p>
-        <table style="width:100%;border-collapse:collapse;">{''.join(_teaser_row(j) for j in fresh_jobs[:5])}</table>"""
+        <p style="color:#606078;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;margin:24px 0 6px;">Today's picks</p>
+        <table style="width:100%;border-collapse:collapse;">{''.join(_teaser_row(j) for j in picks[:5])}</table>"""
 
     return f"""
     <div style="font-family:'Segoe UI',Arial,sans-serif;background:#0f0f1a;color:#e8e8f0;padding:28px 24px;max-width:600px;margin:0 auto;">

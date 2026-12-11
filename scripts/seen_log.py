@@ -25,10 +25,17 @@ To seed applications: add entries with status "applied" (by hand or from an
 application log) — the digest checks the same keys either way.
 
 NOTE on persistence: in GitHub Actions each run starts from a fresh checkout,
-so save() writes only last within that run unless the workflow commits the
-file back. Wiring that commit-back step is a follow-up (the workflow files
-can't be edited by the GitHub connector — separate Workflows permission).
-Locally / on any persistent runner, the log works as-is.
+so daily_digest.py commits this file back to the repo after a successful
+send (commit_back_seen_log). That needs the workflow token to have
+contents: write; if the push fails the digest log prints a warning and
+surfaced roles may repeat the next day.
+
+NOTE on keys: entries are keyed by normalize_key(company, role). The
+original hand-seeded log used readable keys ("adobe::graduate data
+scientist intern") that normalize_key never produces, so dedup silently
+never matched any seeded application. load() now re-derives every key
+from the entry's company/role fields, so hand-seeding with readable keys
+works too.
 """
 
 import json
@@ -56,6 +63,16 @@ def load() -> Dict:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict) and isinstance(data.get("entries"), dict):
+            # Re-derive keys from company/role so hand-seeded readable keys
+            # ("adobe::graduate data scientist intern") still dedup against
+            # normalize_key lookups. Entries missing company/role keep
+            # their stored key.
+            entries = {}
+            for key, entry in data["entries"].items():
+                if isinstance(entry, dict) and entry.get("company") and entry.get("role"):
+                    key = normalize_key(entry["company"], entry["role"])
+                entries[key] = entry
+            data["entries"] = entries
             return data
     except (FileNotFoundError, json.JSONDecodeError):
         pass

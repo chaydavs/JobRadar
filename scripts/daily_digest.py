@@ -21,11 +21,13 @@ Sources (all return real posting timestamps):
 
 import os
 import re
+import subprocess
 import sys
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 # Ensure scripts/ is on the path for sibling imports
 sys.path.insert(0, os.path.dirname(__file__))
@@ -73,13 +75,67 @@ DEFAULT_DASHBOARD_URL = "https://job-radar-eta.vercel.app"
 # a genuinely high lane score, and the digest is capped.
 DEFAULT_MIN_SCORE = 40
 MAX_DIGEST_ROLES = 5    # hard cap on roles per digest email
+SEND_HOUR_ET = 8        # digest lands at 8 AM America/New_York, year-round
+
+
+def commit_back_seen_log() -> None:
+    """Persist scripts/seen_log.json from a GitHub Actions run.
+
+    Each Actions run starts from a fresh checkout, so without this the seen
+    log forgets everything between days and roles repeat. actions/checkout
+    leaves push credentials in the local git config, so a plain git push
+    works when the workflow token has contents: write. Best-effort only:
+    a failed commit-back must never fail the digest itself.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    path = seen_log.seen_log_path()
+    try:
+        def git(*args):
+            return subprocess.run(["git", *args], capture_output=True, text=True, timeout=120)
+
+        git("config", "user.name", "github-actions[bot]")
+        git("config", "user.email", "github-actions[bot]@users.noreply.github.com")
+        git("add", path)
+        if git("diff", "--staged", "--quiet").returncode == 0:
+            print("Seen log unchanged; nothing to commit back.")
+            return
+        git("commit", "-m", "chore: update seen log from daily digest [skip ci]")
+        push = git("push")
+        if push.returncode != 0:
+            # Feed workflow may have pushed in the meantime; rebase and retry once.
+            git("pull", "--rebase")
+            push = git("push")
+        if push.returncode == 0:
+            print("Seen log committed back to the repo.")
+        else:
+            print(f"WARNING: seen-log commit-back failed: {push.stderr.strip()[:300]}")
+            print("Surfaced roles may repeat tomorrow until this is fixed "
+                  "(workflow token needs contents: write).")
+    except Exception as e:
+        print(f"WARNING: seen-log commit-back errored: {e}")
 
 
 def main():
+    # Send-time guard: GitHub cron is UTC-only and can't follow DST, so the
+    # workflow fires at both 12:00 and 13:00 UTC and only the firing that is
+    # 8 AM in New York proceeds (13 UTC in winter/EST, 12 UTC in summer/EDT).
+    # Manual workflow_dispatch runs always proceed.
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        now_et = datetime.now(ZoneInfo("America/New_York"))
+        if now_et.hour != SEND_HOUR_ET:
+            print(f"Scheduled firing at {now_et:%H:%M} ET is not the "
+                  f"{SEND_HOUR_ET} AM ET slot; skipping.")
+            return
+
     # "New" window (default 1d); we still scan a wider pool to report the dashboard total.
     fresh_days = int(os.environ.get("MAX_AGE_DAYS", str(FRESH_DAYS)))
     recipient = os.environ.get("RECIPIENT_EMAIL", "chay@vt.edu")
-    min_score = int(os.environ.get("MIN_SCORE", str(DEFAULT_MIN_SCORE)))
+    # Clamp to the v2 bar: the workflow still carried v1's MIN_SCORE=15 env
+    # at go-live, which let 71 roles "qualify" in the first digest. The env
+    # may raise the bar, never lower it below the v2 default.
+    min_score = max(int(os.environ.get("MIN_SCORE", str(DEFAULT_MIN_SCORE))),
+                    DEFAULT_MIN_SCORE)
     dashboard_url = os.environ.get("DASHBOARD_URL", DEFAULT_DASHBOARD_URL)
 
     print(f"Job Radar — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
@@ -188,13 +244,15 @@ def main():
         print("\nNo qualifying roles today. No email sent.")
         return
 
-    date_str = datetime.now().strftime("%b %d, %Y")
-    if fresh:
-        plural = "es" if len(fresh) != 1 else ""
-        subject = f"🎯 Job Radar — {len(fresh)} new match{plural} today ({date_str})"
-    else:
-        subject = f"🎯 Job Radar — your daily check-in ({date_str})"
-    html = build_html(picks, len(scored), date_str, dashboard_url)
+    date_str = datetime.now(ZoneInfo("America/New_York")).strftime("%b %d, %Y")
+    # Subject counts what is actually in the email (the capped picks), not
+    # every fresh qualifier — the first v2 digest said "71 new matches" in
+    # the subject over a 5-role body, which read like the v1 slop counts.
+    plural = "es" if len(picks) != 1 else ""
+    subject = f"🎯 Job Radar — {len(picks)} new match{plural} today ({date_str})"
+    fresh_picks = sum(1 for j in picks if j["age_days"] <= fresh_days)
+    html = build_html(picks, len(scored), date_str, dashboard_url,
+                      fresh_count=fresh_picks)
     if send_email(html, recipient, subject):
         # Only record roles that were actually emailed, so a failed send
         # doesn't permanently bury a good role in the seen log.
@@ -202,6 +260,7 @@ def main():
             seen_log.mark_seen(log, j, status="surfaced")
         seen_log.save(log)
         print(f"Seen log updated with {len(picks)} surfaced role(s).")
+        commit_back_seen_log()
 
 
 if __name__ == "__main__":

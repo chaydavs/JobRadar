@@ -1,6 +1,6 @@
 {
   "entries": {
-    "adobe::graduate data scientist intern": {
+    "adobe::graduatedatascientistintern": {
       "company": "Adobe",
       "first_seen": "2026-11-01",
       "lane": "",
@@ -9,7 +9,7 @@
       "score": 0,
       "status": "applied"
     },
-    "amplify::data analytics intern": {
+    "amplify::dataanalyticsintern": {
       "company": "Amplify",
       "first_seen": "2026-10-26",
       "lane": "",
@@ -18,7 +18,7 @@
       "score": 0,
       "status": "applied"
     },
-    "bosch::data analytics intern": {
+    "bosch::dataanalyticsintern": {
       "company": "Bosch",
       "first_seen": "2026-10-05",
       "lane": "",
@@ -27,7 +27,7 @@
       "score": 0,
       "status": "applied"
     },
-    "cboe::quant & data analytics intern": {
+    "cboe::quantdataanalyticsintern": {
       "company": "Cboe",
       "first_seen": "2026-10-05",
       "lane": "",
@@ -36,7 +36,16 @@
       "score": 0,
       "status": "applied"
     },
-    "datacor::data science summer 2027 internship": {
+    "cisco::softwareengineerdataaiiintern": {
+      "company": "Cisco",
+      "first_seen": "2026-09-01",
+      "lane": "",
+      "link": "",
+      "role": "Software Engineer Data & AI I (Intern)",
+      "score": 0,
+      "status": "applied"
+    },
+    "datacor::datasciencesummer2027internship": {
       "company": "Datacor",
       "first_seen": "2026-10-05",
       "lane": "",
@@ -45,7 +54,7 @@
       "score": 0,
       "status": "applied"
     },
-    "disney::tech data analytics intern": {
+    "disney::techdataanalyticsintern": {
       "company": "Disney",
       "first_seen": "2026-11-01",
       "lane": "",
@@ -54,7 +63,7 @@
       "score": 0,
       "status": "applied"
     },
-    "docusign::data intern": {
+    "docusign::dataintern": {
       "company": "Docusign",
       "first_seen": "2026-11-01",
       "lane": "",
@@ -63,7 +72,7 @@
       "score": 0,
       "status": "applied"
     },
-    "draftkings::data engineer intern": {
+    "draftkings::dataengineerintern": {
       "company": "DraftKings",
       "first_seen": "2026-11-23",
       "lane": "",
@@ -72,7 +81,7 @@
       "score": 0,
       "status": "applied"
     },
-    "gbe energy::quantitative research intern, energy trading": {
+    "gbeenergy::quantitativeresearchinternenergytrading": {
       "company": "GBE Energy",
       "first_seen": "2026-12-10",
       "lane": "",
@@ -81,7 +90,25 @@
       "score": 0,
       "status": "applied"
     },
-    "lightmatter::data intern": {
+    "goaly::appliedaiengineerintern": {
+      "company": "Goaly",
+      "first_seen": "2026-12-11",
+      "lane": "",
+      "link": "",
+      "role": "Applied AI Engineer Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "icapital::datagovernanceintern": {
+      "company": "iCapital",
+      "first_seen": "2026-12-11",
+      "lane": "",
+      "link": "",
+      "role": "Data Governance Intern",
+      "score": 0,
+      "status": "applied"
+    },
+    "lightmatter::dataintern": {
       "company": "Lightmatter",
       "first_seen": "2026-11-01",
       "lane": "",
@@ -90,7 +117,7 @@
       "score": 0,
       "status": "applied"
     },
-    "meta::data engineer intern, product analytics": {
+    "meta::dataengineerinternproductanalytics": {
       "company": "Meta",
       "first_seen": "2026-09-28",
       "lane": "",
@@ -99,7 +126,7 @@
       "score": 0,
       "status": "applied"
     },
-    "meta::data scientist intern, product analytics": {
+    "meta::datascientistinternproductanalytics": {
       "company": "Meta",
       "first_seen": "2026-10-06",
       "lane": "",
@@ -108,7 +135,7 @@
       "score": 0,
       "status": "applied"
     },
-    "motorola solutions::data scientist intern": {
+    "motorolasolutions::datascientistintern": {
       "company": "Motorola Solutions",
       "first_seen": "2026-12-09",
       "lane": "",
@@ -117,7 +144,16 @@
       "score": 0,
       "status": "applied"
     },
-    "scale ai::ml research intern": {
+    "ramp::appliedscientist": {
+      "company": "Ramp",
+      "first_seen": "2026-12-11",
+      "lane": "",
+      "link": "",
+      "role": "Applied Scientist",
+      "score": 0,
+      "status": "applied"
+    },
+    "scaleai::mlresearchintern": {
       "company": "Scale AI",
       "first_seen": "2026-12-07",
       "lane": "",
@@ -126,7 +162,7 @@
       "score": 0,
       "status": "applied"
     },
-    "sephora::intern, applied ai & automation": {
+    "sephora::internappliedaiautomation": {
       "company": "Sephora",
       "first_seen": "2026-10-11",
       "lane": "",
@@ -135,7 +171,7 @@
       "score": 0,
       "status": "applied"
     },
-    "shopify::product data science intern": {
+    "shopify::productdatascienceintern": {
       "company": "Shopify",
       "first_seen": "2026-11-17",
       "lane": "",
@@ -144,7 +180,7 @@
       "score": 0,
       "status": "applied"
     },
-    "stantec::data science intern, infrastructure": {
+    "stantec::datascienceinterninfrastructure": {
       "company": "Stantec",
       "first_seen": "2026-10-05",
       "lane": "",
@@ -153,7 +189,7 @@
       "score": 0,
       "status": "applied"
     },
-    "trace3::data & analytics intern": {
+    "trace3::dataanalyticsintern": {
       "company": "Trace3",
       "first_seen": "2026-10-26",
       "lane": "",
@@ -162,7 +198,7 @@
       "score": 0,
       "status": "applied"
     },
-    "transunion::data science intern": {
+    "transunion::datascienceintern": {
       "company": "TransUnion",
       "first_seen": "2026-11-01",
       "lane": "",
@@ -171,7 +207,7 @@
       "score": 0,
       "status": "applied"
     },
-    "ul research institutes::data science intern, fire safety research institut": {
+    "ulresearchinstitutes::datascienceinternfiresafetyresearchinstitute": {
       "company": "UL Research Institutes",
       "first_seen": "2026-12-09",
       "lane": "",
@@ -180,7 +216,7 @@
       "score": 0,
       "status": "applied"
     },
-    "wurl::data engineering intern": {
+    "wurl::dataengineeringintern": {
       "company": "Wurl",
       "first_seen": "2026-12-07",
       "lane": "",
