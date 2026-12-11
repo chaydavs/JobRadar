@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { T } from "../theme.js";
 
 export class ErrorBoundary extends Component {
   constructor(props) {
@@ -14,19 +15,20 @@ export class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div style={{
-          background: "#0f0f1a", color: "#e8e8f0", minHeight: "100vh",
+          color: T.text, minHeight: "100vh",
           display: "flex", alignItems: "center", justifyContent: "center",
           flexDirection: "column", gap: "16px", padding: "24px", textAlign: "center",
-          fontFamily: "'Space Grotesk', sans-serif"
+          fontFamily: T.sans
         }}>
-          <div style={{ fontSize: "48px" }}>X</div>
-          <h2 style={{ fontSize: "20px", fontWeight: 700 }}>Something broke</h2>
-          <p style={{ color: "#a0a0b8", fontSize: "14px", maxWidth: "400px" }}>
+          <div style={{ fontSize: "48px" }}>☀</div>
+          <h2 style={{ fontSize: "22px", fontWeight: 800, fontFamily: T.display }}>Something broke</h2>
+          <p style={{ color: T.muted, fontSize: "14.5px", maxWidth: "400px" }}>
             The job data format may have changed. Try refreshing.
           </p>
           <button onClick={() => window.location.reload()} style={{
-            background: "#8B5CF6", color: "#fff", border: "none", borderRadius: "8px",
-            padding: "10px 24px", fontSize: "14px", fontWeight: 700, cursor: "pointer"
+            background: T.sun, color: T.onSun, border: "none", borderRadius: "999px",
+            padding: "11px 28px", fontSize: "14px", fontWeight: 800, cursor: "pointer",
+            fontFamily: T.sans, boxShadow: "0 2px 8px rgba(242,176,30,0.35)"
           }}>Reload</button>
         </div>
       );
