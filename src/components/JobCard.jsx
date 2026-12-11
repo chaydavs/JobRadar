@@ -1,83 +1,87 @@
 import { useState } from "react";
 import { LANE_PROFILES, LANE_LABELS } from "../config/profiles.js";
 import { linkedinRecruiterSearch, draftMessage } from "../lib/outreach.js";
+import { T, laneColor } from "../theme.js";
 
-const mono = "'JetBrains Mono', monospace";
+const mono = T.mono;
 
 export function JobCard({ job, isApplied, applicationStatus, onToggleApplied }) {
-  const profile = LANE_PROFILES[job.lane] ?? { color: "#606080" };
+  const profile = LANE_PROFILES[job.lane] ?? { color: T.muted };
+  const color = laneColor(job.lane, profile.color);
   const [showReach, setShowReach] = useState(false);
+  const [hover, setHover] = useState(false);
 
-  const accentColor = applicationStatus === "offer"     ? "#00D48A"
-    : applicationStatus === "interview" ? "#F5A500"
-    : applicationStatus === "rejected"  ? "#FF3A54"
-    : isApplied                         ? "#00D48A"
-    : profile.color;
+  const accentColor = applicationStatus === "offer"     ? T.green
+    : applicationStatus === "interview" ? T.sunDeep
+    : applicationStatus === "rejected"  ? T.red
+    : isApplied                         ? T.green
+    : color;
 
-  const scoreColor = job.score >= 40 ? "#00D48A"
-    : job.score >= 25 ? profile.color
-    : "#606080";
+  const scoreColor = job.score >= 40 ? T.green
+    : job.score >= 25 ? color
+    : T.faint;
 
   return (
     <div style={{
-      background: "#0C0C1A",
-      border: "1px solid #1A1A2E",
-      borderLeft: `3px solid ${accentColor}`,
-      borderRadius: "12px",
-      padding: "16px 20px",
-      opacity: isApplied ? 0.65 : 1,
-      transition: "border-color 0.15s, opacity 0.15s",
+      background: T.surface,
+      border: `1px solid ${hover ? T.sunBorder : T.borderSoft}`,
+      borderLeft: `4px solid ${accentColor}`,
+      borderRadius: "16px",
+      padding: "20px 22px",
+      opacity: isApplied ? 0.72 : 1,
+      boxShadow: hover ? T.shadowHover : T.shadow,
+      transition: "border-color 0.15s, box-shadow 0.15s, opacity 0.15s",
     }}
-      onMouseEnter={e => e.currentTarget.style.borderColor = "#252540"}
-      onMouseLeave={e => e.currentTarget.style.borderColor = "#1A1A2E"}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
     >
-      <div style={{ display: "flex", gap: "16px", alignItems: "flex-start" }}>
+      <div className="job-card-inner">
 
         {/* ── Left: job info ── */}
         <div style={{ flex: 1, minWidth: 0 }}>
 
           {/* Meta row */}
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "6px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "9px", flexWrap: "wrap" }}>
             <span style={{
-              fontFamily: mono, fontSize: "10px", fontWeight: 700,
-              background: profile.color + "20", color: profile.color,
-              padding: "2px 8px", borderRadius: "4px", letterSpacing: "0.04em",
+              fontSize: "11px", fontWeight: 700,
+              background: color + "16", color: color,
+              padding: "3px 10px", borderRadius: "999px",
             }}>
               {LANE_LABELS[job.lane] ?? job.lane}
             </span>
 
             <span style={{
-              fontFamily: mono, fontSize: "11px", fontWeight: 700,
+              fontFamily: mono, fontSize: "12px", fontWeight: 700,
               color: scoreColor,
             }}>
               {job.score}pts
             </span>
 
-            <span style={{ fontFamily: mono, fontSize: "11px", color: "#383858" }}>
+            <span style={{ fontSize: "12px", color: T.faint }}>
               {job.age}
             </span>
 
             {job.pay && (
-              <span style={{ fontFamily: mono, fontSize: "11px", fontWeight: 700, color: "#00D48A" }}>
+              <span style={{ fontFamily: mono, fontSize: "12px", fontWeight: 700, color: T.green }}>
                 {job.pay}
               </span>
             )}
 
             {job.source && (
-              <span style={{ fontFamily: mono, fontSize: "10px", color: "#383858" }}>{job.source}</span>
+              <span style={{ fontSize: "11.5px", color: T.faint }}>{job.source}</span>
             )}
 
-            {job.seededApplied && <Flag label="Applied ✓" color="#00D48A" />}
-            {!job.seededApplied && job.appliedCompany && <Flag label="Applied here before" color="#3B82F6" />}
+            {job.seededApplied && <Flag label="Applied ✓" color={T.green} />}
+            {!job.seededApplied && job.appliedCompany && <Flag label="Applied here before" color={T.blue} />}
           </div>
 
           {job.cptFlag && (
             <div style={{
-              fontFamily: mono, fontSize: "11px", fontWeight: 600,
-              background: "rgba(245,165,0,0.10)", color: "#F5A500",
-              border: "1px solid rgba(245,165,0,0.35)",
-              padding: "4px 9px", borderRadius: "6px",
-              marginBottom: "8px", display: "inline-block",
+              fontSize: "12px", fontWeight: 700,
+              background: T.sunSoft, color: "#8A5A00",
+              border: `1px solid ${T.sunBorder}`,
+              padding: "5px 11px", borderRadius: "999px",
+              marginBottom: "10px", display: "inline-block",
             }}>
               {job.cptFlag}
             </div>
@@ -85,31 +89,31 @@ export function JobCard({ job, isApplied, applicationStatus, onToggleApplied }) 
 
           {/* Role title */}
           <div style={{
-            fontSize: "16px", fontWeight: 700,
-            color: "#F0F0FA", marginBottom: "3px",
-            lineHeight: 1.3,
+            fontSize: "17px", fontWeight: 700,
+            color: T.text, marginBottom: "4px",
+            lineHeight: 1.35,
           }}>
             {job.role}
           </div>
 
           {/* Company · Location */}
-          <div style={{ fontSize: "13px", color: "#9090B0", marginBottom: "8px" }}>
-            <span style={{ fontWeight: 600, color: "#C0C0DA" }}>{job.company}</span>
+          <div style={{ fontSize: "14px", color: T.muted, marginBottom: "11px" }}>
+            <span style={{ fontWeight: 700, color: T.textSoft }}>{job.company}</span>
             {job.location && <>
-              <span style={{ margin: "0 6px", color: "#2A2A44" }}>·</span>
+              <span style={{ margin: "0 7px", color: T.border }}>·</span>
               <span>{job.location}</span>
             </>}
           </div>
 
           {/* Keyword tags */}
           {job.matches.length > 0 && (
-            <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
               {job.matches.slice(0, 6).map((m, i) => (
                 <span key={i} style={{
-                  fontFamily: mono, fontSize: "10px",
-                  background: "#111120", color: "#484864",
-                  padding: "2px 7px", borderRadius: "4px",
-                  border: "1px solid #1A1A2E",
+                  fontSize: "11px", fontWeight: 500,
+                  background: T.surfaceSoft, color: T.muted,
+                  padding: "3px 9px", borderRadius: "999px",
+                  border: `1px solid ${T.borderSoft}`,
                 }}>{m}</span>
               ))}
             </div>
@@ -117,40 +121,41 @@ export function JobCard({ job, isApplied, applicationStatus, onToggleApplied }) 
         </div>
 
         {/* ── Right: actions ── */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px", flexShrink: 0, alignItems: "stretch", minWidth: "100px" }}>
+        <div className="job-card-actions">
           {job.link ? (
             <a href={job.link} target="_blank" rel="noopener noreferrer" style={{
-              background: "#7B5CF0", color: "#fff",
-              padding: "8px 16px", borderRadius: "8px",
-              fontSize: "12px", fontWeight: 700,
-              fontFamily: mono, textAlign: "center",
-              display: "block", letterSpacing: "0.04em",
+              background: T.sun, color: T.onSun,
+              padding: "10px 18px", borderRadius: "999px",
+              fontSize: "13px", fontWeight: 800,
+              fontFamily: T.sans, textAlign: "center",
+              display: "block", letterSpacing: "0.02em",
+              boxShadow: "0 2px 8px rgba(242,176,30,0.35)",
             }}>
-              APPLY →
+              Apply →
             </a>
           ) : (
-            <div style={{ height: "34px" }} />
+            <div style={{ height: "40px" }} />
           )}
 
           <button onClick={onToggleApplied} style={{
-            background: isApplied ? "rgba(0,212,138,0.12)" : "transparent",
-            color: isApplied ? "#00D48A" : "#383858",
-            border: `1px solid ${isApplied ? "rgba(0,212,138,0.3)" : "#1A1A2E"}`,
-            borderRadius: "8px", padding: "7px 12px",
-            fontSize: "11px", fontWeight: 600,
-            cursor: "pointer", fontFamily: mono,
+            background: isApplied ? T.greenSoft : T.surface,
+            color: isApplied ? T.green : T.muted,
+            border: `1px solid ${isApplied ? T.greenBorder : T.border}`,
+            borderRadius: "999px", padding: "8px 14px",
+            fontSize: "12px", fontWeight: 600,
+            cursor: "pointer", fontFamily: T.sans,
             textAlign: "center", whiteSpace: "nowrap",
           }}>
-            {isApplied ? "Applied ✓" : "Mark Applied"}
+            {isApplied ? "Applied ✓" : "Mark applied"}
           </button>
 
           <button onClick={() => setShowReach(!showReach)} style={{
-            background: showReach ? "rgba(59,130,246,0.12)" : "transparent",
-            color: showReach ? "#3B82F6" : "#383858",
-            border: `1px solid ${showReach ? "rgba(59,130,246,0.3)" : "#1A1A2E"}`,
-            borderRadius: "8px", padding: "7px 12px",
-            fontSize: "11px", fontWeight: 600,
-            cursor: "pointer", fontFamily: mono,
+            background: showReach ? T.blueSoft : T.surface,
+            color: showReach ? T.blue : T.muted,
+            border: `1px solid ${showReach ? T.blueBorder : T.border}`,
+            borderRadius: "999px", padding: "8px 14px",
+            fontSize: "12px", fontWeight: 600,
+            cursor: "pointer", fontFamily: T.sans,
             textAlign: "center", whiteSpace: "nowrap",
           }}>
             ✉ Reach out
@@ -178,37 +183,37 @@ function RecruiterPanel({ job }) {
 
   return (
     <div style={{
-      marginTop: "14px", paddingTop: "14px",
-      borderTop: "1px solid #1A1A2E",
-      display: "flex", flexDirection: "column", gap: "10px",
+      marginTop: "16px", paddingTop: "16px",
+      borderTop: `1px solid ${T.borderSoft}`,
+      display: "flex", flexDirection: "column", gap: "12px",
     }}>
-      <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
         <a href={link} target="_blank" rel="noopener noreferrer" style={{
-          background: "#3B82F6", color: "#fff",
-          padding: "6px 14px", borderRadius: "7px",
-          fontSize: "11px", fontWeight: 700, fontFamily: mono,
+          background: T.blue, color: "#fff",
+          padding: "8px 16px", borderRadius: "999px",
+          fontSize: "12px", fontWeight: 700, fontFamily: T.sans,
           textDecoration: "none",
         }}>
           🔗 Find recruiter on LinkedIn
         </a>
-        <span style={{ fontFamily: mono, fontSize: "10px", color: "#383858" }}>
+        <span style={{ fontSize: "12px", color: T.faint }}>
           ATS doesn't expose contacts — search + DM
         </span>
       </div>
 
       <div style={{ position: "relative" }}>
         <textarea readOnly value={msg} rows={4} style={{
-          width: "100%", background: "#07070F",
-          border: "1px solid #1A1A2E", borderRadius: "8px",
-          color: "#C0C0DA", fontSize: "12px", lineHeight: 1.5,
-          padding: "10px 12px", fontFamily: mono, resize: "vertical",
+          width: "100%", background: T.surfaceWarm,
+          border: `1px solid ${T.border}`, borderRadius: "12px",
+          color: T.textSoft, fontSize: "13px", lineHeight: 1.55,
+          padding: "12px 14px", fontFamily: T.sans, resize: "vertical",
         }} />
         <button onClick={copy} style={{
-          position: "absolute", top: "8px", right: "8px",
-          background: copied ? "rgba(0,212,138,0.15)" : "#1A1A2E",
-          color: copied ? "#00D48A" : "#9090B0",
-          border: "none", borderRadius: "6px", padding: "4px 10px",
-          fontSize: "10px", fontWeight: 600, cursor: "pointer", fontFamily: mono,
+          position: "absolute", top: "10px", right: "10px",
+          background: copied ? T.greenSoft : T.chipIdle,
+          color: copied ? T.green : T.muted,
+          border: "none", borderRadius: "999px", padding: "5px 12px",
+          fontSize: "11px", fontWeight: 700, cursor: "pointer", fontFamily: T.sans,
         }}>
           {copied ? "Copied ✓" : "Copy"}
         </button>
@@ -217,13 +222,13 @@ function RecruiterPanel({ job }) {
   );
 }
 
-function Flag({ label, color = "#FF3A54" }) {
+function Flag({ label, color = T.red }) {
   return (
     <span style={{
-      fontFamily: mono, fontSize: "10px", fontWeight: 600,
-      background: color + "18", color: color,
+      fontSize: "11px", fontWeight: 700,
+      background: color + "14", color: color,
       border: `1px solid ${color}30`,
-      padding: "2px 7px", borderRadius: "4px",
+      padding: "3px 9px", borderRadius: "999px",
     }}>{label}</span>
   );
 }
