@@ -7,9 +7,10 @@ import { fetchJobFeed } from "./lib/feed.js";
 import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { JobCard } from "./components/JobCard.jsx";
 import { ApplicationDashboard } from "./components/ApplicationDashboard.jsx";
+import { T, laneColor } from "./theme.js";
 
-const mono = "'JetBrains Mono', monospace";
-const sans = "'Space Grotesk', sans-serif";
+const mono = T.mono;
+const sans = T.sans;
 
 function JobMatcher() {
   const [jobs, setJobs] = useState([]);
@@ -78,29 +79,34 @@ function JobMatcher() {
     LANE_ORDER.map(l => [l, jobs.filter(j => j.lane === l && j.score >= minScore).length]));
 
   return (
-    <div style={{ background: "#07070F", color: "#F0F0FA", minHeight: "100vh", fontFamily: sans }}>
-      <div style={{ maxWidth: "960px", margin: "0 auto", padding: "32px 24px" }}>
+    <div style={{ color: T.text, minHeight: "100vh", fontFamily: sans }}>
+      <div style={{ maxWidth: "1040px", margin: "0 auto", padding: "44px 24px 40px" }}>
 
-        <header style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px", marginBottom: "28px", flexWrap: "wrap" }}>
+        <header style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "20px", marginBottom: "32px", flexWrap: "wrap" }}>
           <div>
-            <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "42px", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1, margin: 0 }}>
-              Job<span style={{ color: "#7B5CF0" }}>Radar</span>
-              <span style={{ fontFamily: mono, fontSize: "13px", fontWeight: 700, color: "#F97316", marginLeft: "10px", letterSpacing: "0.08em" }}>v2</span>
+            <h1 style={{ fontFamily: T.display, fontSize: "44px", fontWeight: 800, letterSpacing: "-1.5px", lineHeight: 1, margin: 0, color: T.text }}>
+              Job<span style={{ color: T.sunDeep }}>Radar</span>
+              <span style={{
+                fontFamily: mono, fontSize: "12px", fontWeight: 700, color: T.onSun,
+                background: T.sunSoft, border: `1px solid ${T.sunBorder}`,
+                borderRadius: "999px", padding: "3px 10px",
+                marginLeft: "12px", letterSpacing: "0.06em", verticalAlign: "middle",
+              }}>v2 ☀</span>
             </h1>
-            <div style={{ fontFamily: mono, fontSize: "11px", color: "#383858", marginTop: "8px", letterSpacing: "0.06em" }}>
-              STARTUPS FIRST · PRODUCT DS · DATA ENG · QUANT-DATA · CPT FLAGGED, STILL APPLY
-              {lastFetch && <span style={{ marginLeft: "14px" }}>↑ {lastFetch}{cacheStatus === "stale" && <span style={{ color: "#F5A500", marginLeft: "8px" }}>UPDATING…</span>}</span>}
+            <div style={{ fontSize: "13.5px", color: T.muted, marginTop: "10px" }}>
+              Startups first · Product DS · Data Eng · Quant-Data · CPT flagged, still apply
+              {lastFetch && <span style={{ marginLeft: "14px", color: T.faint }}>↑ {lastFetch}{cacheStatus === "stale" && <span style={{ color: T.sunDeep, marginLeft: "8px", fontWeight: 600 }}>updating…</span>}</span>}
             </div>
           </div>
 
-          <nav style={{ display: "flex", gap: "2px", background: "#0C0C1A", border: "1px solid #1A1A2E", borderRadius: "10px", padding: "3px", alignSelf: "center" }}>
+          <nav style={{ display: "flex", gap: "4px", background: T.surface, border: `1px solid ${T.border}`, borderRadius: "999px", padding: "4px", alignSelf: "center", boxShadow: T.shadow }}>
             {[["jobs", "Feed"], ["dashboard", `Applied${appliedCount > 0 ? ` (${appliedCount})` : ""}`]].map(([val, label]) => (
               <button key={val} onClick={() => setView(val)} style={{
-                background: view === val ? "#7B5CF0" : "transparent",
-                color: view === val ? "#fff" : "#606080",
-                border: "none", borderRadius: "7px", padding: "8px 22px",
-                fontSize: "13px", fontWeight: 600, cursor: "pointer",
-                fontFamily: mono, transition: "all 0.15s",
+                background: view === val ? T.sun : "transparent",
+                color: view === val ? T.onSun : T.muted,
+                border: "none", borderRadius: "999px", padding: "8px 24px",
+                fontSize: "13.5px", fontWeight: 700, cursor: "pointer",
+                fontFamily: sans, transition: "all 0.15s",
               }}>{label}</button>
             ))}
           </nav>
@@ -114,93 +120,97 @@ function JobMatcher() {
         ) : (<>
 
           <div style={{
-            background: "#0C0C1A", border: "1px solid #1A1A2E",
-            borderRadius: "14px", padding: "16px 20px",
-            marginBottom: "20px", display: "flex", flexDirection: "column", gap: "12px",
+            background: T.surfaceWarm, border: `1px solid ${T.border}`,
+            borderRadius: "18px", padding: "18px 22px",
+            marginBottom: "18px", display: "flex", flexDirection: "column", gap: "14px",
+            boxShadow: T.shadow,
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-              <span style={{ fontFamily: mono, fontSize: "10px", color: "#383858", letterSpacing: "0.12em", minWidth: "54px" }}>LANE</span>
-              <div style={{ display: "flex", gap: "3px", flexWrap: "wrap" }}>
-                <Chip active={selectedLane === "all"} onClick={() => setSelectedLane("all")} color="#50507A">
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+              <span style={{ fontFamily: mono, fontSize: "10.5px", fontWeight: 700, color: T.faint, letterSpacing: "0.12em", minWidth: "54px" }}>LANE</span>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                <Chip active={selectedLane === "all"} onClick={() => setSelectedLane("all")} color={T.textSoft}>
                   All ({jobs.filter(j => j.score >= minScore).length})
                 </Chip>
                 {LANE_ORDER.map(lane => (
                   <Chip key={lane} active={selectedLane === lane}
-                    onClick={() => setSelectedLane(lane)} color={LANE_PROFILES[lane].color}>
+                    onClick={() => setSelectedLane(lane)} color={laneColor(lane, LANE_PROFILES[lane].color)}>
                     {LANE_LABELS[lane]} ({laneCounts[lane]})
                   </Chip>
                 ))}
               </div>
               <div style={{ flex: 1 }} />
               <button onClick={() => fetchJobs(true)} style={{
-                background: "transparent", color: "#606080",
-                border: "1px solid #1A1A2E", borderRadius: "7px",
-                padding: "5px 14px", fontSize: "12px", cursor: "pointer",
-                fontFamily: mono, whiteSpace: "nowrap",
+                background: T.surface, color: T.muted,
+                border: `1px solid ${T.border}`, borderRadius: "999px",
+                padding: "6px 16px", fontSize: "12.5px", fontWeight: 600, cursor: "pointer",
+                fontFamily: sans, whiteSpace: "nowrap",
               }}>↺ Refresh</button>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-              <span style={{ fontFamily: mono, fontSize: "10px", color: "#383858", letterSpacing: "0.12em", minWidth: "54px" }}>AGE</span>
-              <div style={{ display: "flex", gap: "3px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+              <span style={{ fontFamily: mono, fontSize: "10.5px", fontWeight: 700, color: T.faint, letterSpacing: "0.12em", minWidth: "54px" }}>AGE</span>
+              <div style={{ display: "flex", gap: "6px" }}>
                 {["1", "3", "7", "all"].map(v => (
-                  <Chip key={v} active={maxAge === v} onClick={() => setMaxAge(v)} color="#7B5CF0">
+                  <Chip key={v} active={maxAge === v} onClick={() => setMaxAge(v)} color={T.sunDeep}>
                     {v === "all" ? "All" : v + "d"}
                   </Chip>
                 ))}
               </div>
 
               <button onClick={() => setHideApplied(!hideApplied)} style={{
-                background: hideApplied ? "rgba(0,212,138,0.12)" : "transparent",
-                color: hideApplied ? "#00D48A" : "#606080",
-                border: `1px solid ${hideApplied ? "rgba(0,212,138,0.3)" : "#1A1A2E"}`,
-                borderRadius: "7px", padding: "5px 12px",
-                fontSize: "11px", fontWeight: 600, cursor: "pointer",
-                fontFamily: mono, whiteSpace: "nowrap",
+                background: hideApplied ? T.greenSoft : T.surface,
+                color: hideApplied ? T.green : T.muted,
+                border: `1px solid ${hideApplied ? T.greenBorder : T.border}`,
+                borderRadius: "999px", padding: "6px 14px",
+                fontSize: "12.5px", fontWeight: 600, cursor: "pointer",
+                fontFamily: sans, whiteSpace: "nowrap",
               }}>
                 {hideApplied ? "✓ Applied hidden" : "Show applied"}
               </button>
 
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginLeft: "auto" }}>
-                <span style={{ fontSize: "11px", color: "#383858", fontFamily: mono }}>MIN SCORE</span>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginLeft: "auto" }}>
+                <span style={{ fontSize: "12px", color: T.faint, fontFamily: mono, fontWeight: 600 }}>MIN SCORE</span>
                 <input type="range" min="0" max="80" step="5" value={minScore}
                   onChange={e => setMinScore(parseInt(e.target.value))}
-                  style={{ width: "110px", accentColor: "#7B5CF0", cursor: "pointer" }} />
-                <span style={{ fontSize: "12px", color: "#9090B0", fontFamily: mono, minWidth: "64px" }}>
+                  style={{ width: "120px", accentColor: T.sun, cursor: "pointer" }} />
+                <span style={{ fontSize: "12.5px", color: T.textSoft, fontFamily: mono, minWidth: "70px", fontWeight: 600 }}>
                   {minScore}pts{minScore >= MIN_SCORE ? " · digest bar" : ""}
                 </span>
               </div>
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1px", background: "#1A1A2E", borderRadius: "12px", overflow: "hidden", marginBottom: "20px" }}>
+          <div className="stats-grid" style={{ marginBottom: "30px" }}>
             {[
-              { value: matched.length, label: "Matches", color: "#F0F0FA" },
-              { value: matched.filter(j => j.score >= MIN_SCORE).length, label: `Digest-strength (${MIN_SCORE}+)`, color: "#00D48A" },
-              { value: matched.filter(j => j.cptFlag).length, label: "⚠ CPT flagged", color: "#F5A500" },
-              { value: rejected, label: "Hard-filtered out", color: "#606080" },
+              { value: matched.length, label: "Matches", color: T.text },
+              { value: matched.filter(j => j.score >= MIN_SCORE).length, label: `Digest-strength (${MIN_SCORE}+)`, color: T.green },
+              { value: matched.filter(j => j.cptFlag).length, label: "⚠ CPT flagged", color: T.sunDeep },
+              { value: rejected, label: "Hard-filtered out", color: T.faint },
             ].map(({ value, label, color }) => (
-              <div key={label} style={{ background: "#0C0C1A", padding: "14px 18px" }}>
-                <div style={{ fontSize: "28px", fontWeight: 700, fontFamily: mono, color, lineHeight: 1 }}>{value}</div>
-                <div style={{ fontSize: "10px", color: "#383858", fontFamily: mono, marginTop: "4px", letterSpacing: "0.08em", textTransform: "uppercase" }}>{label}</div>
+              <div key={label} style={{
+                background: T.surfaceWarm, border: `1px solid ${T.borderSoft}`,
+                borderRadius: "16px", padding: "18px 20px", boxShadow: T.shadow,
+              }}>
+                <div style={{ fontSize: "32px", fontWeight: 700, fontFamily: mono, color, lineHeight: 1 }}>{value}</div>
+                <div style={{ fontSize: "11px", color: T.muted, fontFamily: mono, marginTop: "7px", letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>{label}</div>
               </div>
             ))}
           </div>
 
           {loading ? (
-            <div style={{ textAlign: "center", padding: "80px 0", color: "#383858", fontFamily: mono, fontSize: "13px", letterSpacing: "0.1em" }}>
-              SCANNING…
+            <div style={{ textAlign: "center", padding: "90px 0", color: T.faint, fontFamily: mono, fontSize: "13px", letterSpacing: "0.12em" }}>
+              SCANNING ☀
             </div>
           ) : error ? (
-            <div style={{ textAlign: "center", padding: "60px 0" }}>
-              <div style={{ color: "#FF3A54", fontFamily: mono, fontSize: "13px", marginBottom: "16px" }}>{error}</div>
+            <div style={{ textAlign: "center", padding: "70px 0" }}>
+              <div style={{ color: T.red, fontFamily: mono, fontSize: "13px", marginBottom: "18px" }}>{error}</div>
               <button onClick={() => fetchJobs(true)} style={{
-                background: "#7B5CF0", color: "#fff", border: "none",
-                borderRadius: "8px", padding: "10px 24px", cursor: "pointer", fontFamily: mono,
+                background: T.sun, color: T.onSun, border: "none", fontWeight: 700,
+                borderRadius: "999px", padding: "11px 28px", cursor: "pointer", fontFamily: sans,
               }}>Retry</button>
             </div>
           ) : matched.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "60px 0", color: "#383858", fontFamily: mono, fontSize: "12px" }}>
+            <div style={{ textAlign: "center", padding: "70px 0", color: T.muted, fontSize: "14px" }}>
               No matches at {minScore}pts — lower the min score or widen the age range.
             </div>
           ) : (
@@ -209,20 +219,21 @@ function JobMatcher() {
               .map(lane => {
                 const laneJobs = matched.filter(j => j.lane === lane);
                 if (laneJobs.length === 0) return null;
-                const color = LANE_PROFILES[lane].color;
+                const color = laneColor(lane, LANE_PROFILES[lane].color);
                 return (
-                  <section key={lane} style={{ marginBottom: "28px" }}>
+                  <section key={lane} style={{ marginBottom: "36px" }}>
                     <h2 style={{
-                      fontFamily: mono, fontSize: "12px", fontWeight: 700,
-                      letterSpacing: "0.14em", textTransform: "uppercase",
-                      color, margin: "0 0 12px 2px",
+                      fontFamily: T.display, fontSize: "17px", fontWeight: 800,
+                      letterSpacing: "-0.2px",
+                      color: T.text, margin: "0 0 14px 2px",
                       display: "flex", alignItems: "center", gap: "10px",
                     }}>
+                      <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: color, flexShrink: 0 }} />
                       {LANE_LABELS[lane]}
-                      <span style={{ color: "#383858", fontWeight: 500 }}>{laneJobs.length}</span>
-                      <span style={{ flex: 1, height: "1px", background: "#1A1A2E" }} />
+                      <span style={{ color: T.faint, fontWeight: 600, fontSize: "14px" }}>{laneJobs.length}</span>
+                      <span style={{ flex: 1, height: "1px", background: T.borderSoft }} />
                     </h2>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                       {laneJobs.map((job, i) => (
                         <JobCard
                           key={`${job.company}-${job.role}-${i}`}
@@ -238,8 +249,8 @@ function JobMatcher() {
               })
           )}
 
-          <footer style={{ fontFamily: mono, fontSize: "10px", color: "#2A2A44", textAlign: "center", padding: "12px 0 4px", letterSpacing: "0.06em" }}>
-            HARD FILTERS: BS-ONLY · DEC 2027 WINDOW · NO CITIZENSHIP/CLEARANCE · INTERNS ONLY — CPT IS FLAGGED, NEVER BLOCKED
+          <footer style={{ fontSize: "11.5px", color: T.faint, textAlign: "center", padding: "16px 0 4px" }}>
+            Hard filters: BS-only · Dec 2027 window · no citizenship/clearance · interns only — CPT is flagged, never blocked
           </footer>
         </>)}
       </div>
@@ -250,12 +261,12 @@ function JobMatcher() {
 function Chip({ active, onClick, color, children }) {
   return (
     <button onClick={onClick} style={{
-      background: active ? color : "transparent",
-      color: active ? "#fff" : "#606080",
-      border: "none", borderRadius: "6px",
-      padding: "5px 10px", fontSize: "12px",
-      fontWeight: active ? 700 : 500,
-      cursor: "pointer", fontFamily: mono,
+      background: active ? color : T.chipIdle,
+      color: active ? "#fff" : T.muted,
+      border: "none", borderRadius: "999px",
+      padding: "6px 14px", fontSize: "12.5px",
+      fontWeight: active ? 700 : 600,
+      cursor: "pointer", fontFamily: sans,
       transition: "all 0.12s",
       whiteSpace: "nowrap",
     }}>{children}</button>
