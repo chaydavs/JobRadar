@@ -117,15 +117,19 @@ def commit_back_seen_log() -> None:
 
 
 def main():
-    # Send-time guard: GitHub cron is UTC-only and can't follow DST, so the
-    # workflow fires at both 12:00 and 13:00 UTC and only the firing that is
-    # 8 AM in New York proceeds (13 UTC in winter/EST, 12 UTC in summer/EDT).
-    # Manual workflow_dispatch runs always proceed.
+    # Send-time guard: GitHub cron is UTC-only and can't follow DST. The
+    # workflow currently fires 12:00 UTC only (7 AM EST in winter, 8 AM EDT
+    # in summer) because the GitHub App lacks Workflows permission to edit
+    # daily-radar.yml. Accept the 7 or 8 AM ET firing so the digest never
+    # silently dies; once the workflow gains the second cron (13:00 UTC)
+    # plus contents: write, tighten this to SEND_HOUR_ET only. The
+    # last_digest_date check below prevents a double-send if both firings
+    # ever run on the same day. Manual workflow_dispatch always proceeds.
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
         now_et = datetime.now(ZoneInfo("America/New_York"))
-        if now_et.hour != SEND_HOUR_ET:
-            print(f"Scheduled firing at {now_et:%H:%M} ET is not the "
-                  f"{SEND_HOUR_ET} AM ET slot; skipping.")
+        if now_et.hour not in (SEND_HOUR_ET - 1, SEND_HOUR_ET):
+            print(f"Scheduled firing at {now_et:%H:%M} ET is outside the "
+                  f"morning slot; skipping.")
             return
 
     # "New" window (default 1d); we still scan a wider pool to report the dashboard total.
@@ -187,6 +191,11 @@ def main():
 
     # --- Stage 2: dedup within the batch + against the persistent seen log ---
     log = seen_log.load()
+    today_et = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+            and log.get("last_digest_date") == today_et):
+        print(f"Digest already sent today ({today_et} ET); skipping.")
+        return
     batch_keys = set()
     deduped_jobs = []
     n_seen = 0
@@ -258,6 +267,7 @@ def main():
         # doesn't permanently bury a good role in the seen log.
         for j in picks:
             seen_log.mark_seen(log, j, status="surfaced")
+        log["last_digest_date"] = today_et
         seen_log.save(log)
         print(f"Seen log updated with {len(picks)} surfaced role(s).")
         commit_back_seen_log()
