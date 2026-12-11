@@ -1,94 +1,236 @@
 /**
- * Shared resume profiles — single source of truth for dashboard + email digest.
- * Edit keywords here; both systems read from this config.
+ * Job Radar v2 lane profiles — JS mirror of scripts/profiles.py.
+ * Keep in sync with the Python digest: same lanes, title patterns, keywords,
+ * weights, and quant company-context gate. CPT/sponsorship is flag-only.
  */
-
-export const RESUME_PROFILES = {
-  // Chay's strongest profile — 3 research roles, PyTorch/TF/NLP/RAG background
-  "AI/ML Engineer": {
-    color: "#8B5CF6",
-    keywords: [
-      "machine learning", "ml", "ai", "artificial intelligence", "deep learning",
-      "neural network", "nlp", "natural language", "tensorflow", "pytorch",
-      "scikit-learn", "computer vision", "llm", "large language model",
-      "reinforcement learning", "generative ai", "agentic", "claude",
-      "openai", "model", "inference", "training", "fine-tune", "prompt",
-      "python", "classification", "transformer", "embedding", "vector",
-      "spacy", "hugging face", "research", "perception", "robotics",
-      "autonomous", "agent", "rl", "gpt", "diffusion", "vision",
-      "rag", "retrieval", "semantic search", "vector database", "mcp",
-      "lora", "fine tuning", "protein", "bioinformatics", "sequence"
+export const LANE_PROFILES = {
+  "startup-data": {
+    "color": "#F97316",
+    "weight": 1.0,
+    "title_patterns": [
+      "data scientist",
+      "data science",
+      "data analyst",
+      "data engineer",
+      "analytics",
+      "machine learning",
+      "ml engineer",
+      "ai engineer",
+      "founding",
+      "first data"
     ],
-    weight: 1.0
+    "keywords": [
+      "startup",
+      "early-stage",
+      "early stage",
+      "seed",
+      "series a",
+      "series b",
+      "founding team",
+      "first data hire",
+      "wear many hats",
+      "0 to 1",
+      "0\u21921",
+      "greenfield",
+      "end to end",
+      "end-to-end",
+      "full stack data",
+      "instrumentation",
+      "product analytics",
+      "growth analytics",
+      "funnel",
+      "activation",
+      "retention"
+    ]
   },
-  // Flask + Next.js + Supabase + AWS experience (Refr.store project)
-  "SWE / Full-Stack": {
-    color: "#3B82F6",
-    keywords: [
-      "software engineer", "software engineering", "full stack", "full-stack",
-      "fullstack", "frontend", "front end", "front-end", "backend", "back end",
-      "back-end", "react", "angular", "vue", "next.js", "node", "typescript",
-      "javascript", "django", "flask", "express", "spring", "web developer",
-      "web development", "mobile", "ios", "android", "flutter", "swift",
-      "kotlin", "rest api", "graphql", "microservices", "devops", "cloud",
-      "aws", "gcp", "azure", "docker", "kubernetes", "ci/cd", "supabase",
-      "postgresql", "api development", "webhook"
+  "product-ds": {
+    "color": "#8B5CF6",
+    "weight": 1.0,
+    "title_patterns": [
+      "data scientist, product",
+      "data scientist - product",
+      "product data scientist",
+      "product analytics",
+      "product analyst",
+      "data scientist",
+      "data science",
+      "growth data",
+      "data analyst"
     ],
-    weight: 0.95
+    "keywords": [
+      "metric systems",
+      "metrics framework",
+      "define success metrics",
+      "success metrics",
+      "experimentation",
+      "a/b testing",
+      "ab testing",
+      "experiment design",
+      "causal inference",
+      "launch",
+      "product strategy",
+      "product decisions",
+      "product development",
+      "deep-dive",
+      "deep dive",
+      "data mining",
+      "forecast",
+      "trade-offs",
+      "tradeoffs",
+      "cross-functional",
+      "product manager",
+      "stakeholder",
+      "hypothesis testing",
+      "regression",
+      "statistical analysis",
+      "event tracking",
+      "instrumentation",
+      "data quality",
+      "kpi",
+      "dashboards",
+      "storytelling",
+      "insights",
+      "optimisation",
+      "optimization"
+    ]
   },
-  // Active data engineering role at Projectr Analytics — geospatial + ETL + AWS
-  "Data Engineering": {
-    color: "#06B6D4",
-    keywords: [
-      "data engineer", "data engineering", "etl", "spark", "airflow",
-      "kafka", "dbt", "snowflake", "bigquery", "redshift", "databricks",
-      "data platform", "data infrastructure", "data warehouse", "data lake",
-      "orchestration", "streaming", "batch processing", "flink", "hadoop",
-      "pipeline", "ingestion", "data ops", "postgres", "mysql",
-      "nosql", "mongodb", "redis", "geospatial", "satellite", "aws",
-      "ecs", "fargate", "docker", "timescaledb", "spatial data"
+  "data-eng": {
+    "color": "#06B6D4",
+    "weight": 0.95,
+    "title_patterns": [
+      "data engineer",
+      "data engineering",
+      "analytics engineer",
+      "data platform",
+      "etl",
+      "data infrastructure"
     ],
-    weight: 0.95
+    "keywords": [
+      "etl",
+      "elt",
+      "spark",
+      "airflow",
+      "dbt",
+      "kafka",
+      "snowflake",
+      "bigquery",
+      "redshift",
+      "databricks",
+      "data pipeline",
+      "pipelines",
+      "data warehouse",
+      "data lake",
+      "orchestration",
+      "streaming",
+      "batch processing",
+      "ingestion",
+      "dimensional modelling",
+      "dimensional modeling",
+      "geospatial",
+      "satellite",
+      "aws",
+      "ecs",
+      "fargate",
+      "docker",
+      "postgres",
+      "postgresql",
+      "sql"
+    ]
   },
-  // SQL + Power BI + CRM background from VT recruiting role
-  "BI & Operations": {
-    color: "#F59E0B",
-    keywords: [
-      "data analyst", "analytics", "business intelligence", "power bi",
-      "tableau", "sql", "dashboard", "reporting", "crm", "salesforce",
-      "operations", "data governance", "database", "visualization",
-      "metrics", "kpi", "stakeholder", "admissions", "recruitment",
-      "process", "automation", "workflow", "integration",
-      "api", "supabase", "quality", "excel", "looker", "slate"
+  "quant-data": {
+    "color": "#10B981",
+    "weight": 1.0,
+    "title_patterns": [
+      "quantitative researcher",
+      "quantitative research",
+      "quant researcher",
+      "quantitative strategy",
+      "quantitative analyst",
+      "algorithm development",
+      "quantitative developer",
+      "data scientist"
     ],
-    weight: 0.9
-  },
-  // Multiple undergraduate research positions; strong stats/ML background
-  "Data Science Research": {
-    color: "#10B981",
-    keywords: [
-      "data science", "data scientist", "research", "statistical",
-      "statistics", "hypothesis", "monte carlo", "optimization",
-      "regression", "matlab", "scipy", "numpy", "pandas",
-      "geospatial", "satellite", "computational", "modeling",
-      "simulation", "numerical", "analysis", "quantitative",
-      "experiment", "inference", "bayesian", "probability",
-      "feature engineering", "prediction", "forecasting", "time series",
-      "bioinformatics", "genomics", "scientific", "publication",
-      "undergraduate research", "research assistant"
+    "keywords": [
+      "probability",
+      "expected value",
+      "backtesting",
+      "backtest",
+      "alpha",
+      "signal",
+      "signals",
+      "systematic",
+      "market data",
+      "alternative data",
+      "econometrics",
+      "time series",
+      "stochastic",
+      "statistical arbitrage",
+      "pricing risk",
+      "predictive models",
+      "predictive modeling",
+      "machine learning",
+      "large datasets",
+      "vast datasets",
+      "research project",
+      "model performance",
+      "performance monitoring",
+      "trading",
+      "markets",
+      "portfolio",
+      "pandas",
+      "numpy"
     ],
-    weight: 0.95
+    "company_context": [
+      "trading",
+      "capital",
+      "securities",
+      "hedge",
+      "quant",
+      "millennium",
+      "citadel",
+      "hudson river",
+      "hrt",
+      "two sigma",
+      "jane street",
+      "susquehanna",
+      "sig",
+      "optiver",
+      "imc",
+      "drw",
+      "jump",
+      "akuna",
+      "five rings",
+      "point72",
+      "point 72",
+      "tower research",
+      "virtu",
+      "flow traders",
+      "wolverine",
+      "geneva trading",
+      "belvedere",
+      "transmarket",
+      "vatic"
+    ]
   }
 };
 
-export const BONUS_KEYWORDS = [
-  "remote", "python", "aws", "docker", "flask", "api",
-  "supabase", "postgresql", "startup"
-];
+export const LANE_LABELS = {
+  "startup-data": "Startup Data",
+  "product-ds": "Product DS",
+  "data-eng": "Data Eng",
+  "quant-data": "Quant Data"
+};
 
+// Display order = his lane priority: startups first, then product DS,
+// data engineering, quant-data.
+export const LANE_ORDER = ["startup-data", "product-ds", "data-eng", "quant-data"];
+
+export const BONUS_KEYWORDS = ["remote", "python", "sql", "aws", "startup"];
+
+// Back-compat aliases for components written against v1 names.
+export const RESUME_PROFILES = LANE_PROFILES;
 export const EDU_LABELS = { undergrad: "Undergrad", masters: "Master's", phd: "PhD" };
 export const EDU_COLORS = { undergrad: "#10B981", masters: "#3B82F6", phd: "#A855F7" };
-
 export const APPLICATION_STATUSES = [
   { value: "applied", label: "Applied", color: "#8B5CF6" },
   { value: "phone_screen", label: "Phone Screen", color: "#3B82F6" },
